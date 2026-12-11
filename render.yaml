@@ -32,11 +32,11 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: API_HOSTPORT
+      - key: API_ORIGIN
         fromService:
           type: web
           name: nightbite-api
-          property: hostport
+          envVarKey: RENDER_EXTERNAL_URL
 
 databases:
   - name: nightbite-preview-db

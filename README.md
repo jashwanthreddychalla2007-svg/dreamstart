@@ -24,4 +24,6 @@ This repository includes a Render Blueprint in `render.yaml` for a hosted previe
 
 The preview is for evaluation only. Render's free web services can sleep, and its free PostgreSQL expires after 30 days and has no backups. Do not use this configuration for real orders or customer data. For a commercial launch, select durable paid infrastructure and complete the release gates in `docs/PROJECT_STATUS.md` first.
 
+The web service connects to the API through its public Render URL because Free web services cannot receive private-network traffic. Render's Free API may sleep after inactivity; the proxy allows up to 70 seconds for it to wake before showing a retry message.
+
 Supabase sign-in and Razorpay checkout are not enabled by this Blueprint. Add approved Supabase project settings and Razorpay **test-mode** credentials in the Render service environment before exercising those integrations. Never add secrets to `render.yaml` or commit them.

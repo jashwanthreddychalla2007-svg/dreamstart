@@ -19,10 +19,13 @@ async function proxy(req:NextRequest,ctx:Params){
  try{
    const body=write?await req.text():undefined;
    if(body&&body.length>32_000)return new Response(null,{status:413});
-   const upstream=await fetch(url,{method:req.method,headers,body,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
+   const upstream=await fetch(url,{method:req.method,headers,body,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(70_000)});
    const result=new NextResponse(upstream.body,{status:upstream.status,headers:{'content-type':'application/json','cache-control':'no-store'}});
    for(const value of upstream.headers.getSetCookie())result.headers.append('set-cookie',value);
    return result;
- }catch{return NextResponse.json({message:'The local API is unavailable.'},{status:503});}
+ }catch(error){
+   console.warn('API proxy request failed',error);
+   return NextResponse.json({message:'The service is starting or temporarily unavailable. Please try again shortly.'},{status:503});
+ }
 }
 export {proxy as GET,proxy as POST,proxy as PUT};
