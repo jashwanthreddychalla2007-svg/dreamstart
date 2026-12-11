@@ -6,6 +6,11 @@ const api=client();
 const photos=new Set(['toast','chai','brownie','popcorn','chips','lemon']);
 const categories=['All','Fresh meals','Snacks','Drinks','Bakery'];
 const categoryIcons=[Utensils,Sandwich,Cookie,CupSoda,Soup];
+async function readResponseJson(response:Response){
+ const body=await response.text();
+ if(!body.trim())throw Error(`Account service returned an empty response (HTTP ${response.status}). Please try again.`);
+ try{return JSON.parse(body) as Record<string,any>;}catch{throw Error(`Account service returned an invalid response (HTTP ${response.status}). Please try again.`);}
+}
 function Pic({item}:{item:Product}){return photos.has(item.sku)?<img src={'/food/'+item.sku+'.jpg'} alt={item.name} loading="lazy"/>:<ShoppingBag aria-label="Product photograph pending"/>;}
 function Brand(){return <a className="brand" href="/"><img src="/mark.svg" alt=""/>NIGHTBITE</a>;}
 export function Store({page,id}:{page:string,id?:string}){
@@ -41,7 +46,7 @@ export function Store({page,id}:{page:string,id?:string}){
    })().catch(e=>{if(active){setError(String(e.message));setLoading(false);}});
    return()=>{active=false;};
  },[page]);
- useEffect(()=>{if(page!=='reset-password')return;const params=new URLSearchParams(location.hash.slice(1)),accessToken=params.get('access_token'),type=params.get('type');if(accessToken&&(!type||type==='recovery')){history.replaceState(null,'',location.pathname);fetch('/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'recovery-session',accessToken})}).then(async response=>{const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.message??'Recovery link could not be verified.');setRecoveryReady(true);setNotice('Recovery link verified. Choose a new password.');}).catch(e=>setError(e instanceof Error?e.message:'Recovery link could not be verified.'));}},[page]);
+ useEffect(()=>{if(page!=='reset-password')return;const params=new URLSearchParams(location.hash.slice(1)),accessToken=params.get('access_token'),type=params.get('type');if(accessToken&&(!type||type==='recovery')){history.replaceState(null,'',location.pathname);fetch('/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'recovery-session',accessToken})}).then(async response=>{const data=await readResponseJson(response);if(!response.ok)throw Error(data.message??'Recovery link could not be verified.');setRecoveryReady(true);setNotice('Recovery link verified. Choose a new password.');}).catch(e=>setError(e instanceof Error?e.message:'Recovery link could not be verified.'));}},[page]);
  useEffect(()=>{if(!zoneId)return;let active=true;setLoading(true);
    const timer=setTimeout(()=>api.products(zoneId,query).then(p=>{if(active)setItems(p);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);}),query?180:0);
    return()=>{active=false;clearTimeout(timer);};
@@ -71,7 +76,7 @@ export function Store({page,id}:{page:string,id?:string}){
  async function downloadPrivacyExport(){await run(async()=>{const data=await api.privacyExport(),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='nightbite-account-export.json';link.click();URL.revokeObjectURL(url);setNotice('Your account export was downloaded.');});}
  async function accountAction(){await run(async()=>{
   if(authAction.startsWith('mfa-')){
-   const action=authAction.slice(4),response=await fetch('/api/mfa',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...(action==='verify'?{factorId:mfaFactorId,challengeId:mfaChallenge,code:mfaCode}:['challenge','remove'].includes(action)?{factorId:mfaFactorId}:{})})}),data=await response.json();
+   const action=authAction.slice(4),response=await fetch('/api/mfa',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...(action==='verify'?{factorId:mfaFactorId,challengeId:mfaChallenge,code:mfaCode}:['challenge','remove'].includes(action)?{factorId:mfaFactorId}:{})})}),data=await readResponseJson(response);
    if(!response.ok)throw Error(data.message??'MFA action failed.');
    if(action==='list'){const rows=data.all??data.totp??[];setMfaFactors(rows);setNotice('Authenticator factors loaded.');}
    if(action==='enroll'){setMfaEnrollment(data);setMfaFactorId(data.id);setNotice('Scan the authenticator setup QR, then verify a current code.');}
@@ -80,11 +85,11 @@ export function Store({page,id}:{page:string,id?:string}){
    if(action==='remove'){setMfaFactorId('');setMfaChallenge('');setNotice('Authenticator removed.');}
    return;
   }
-  const res=await fetch('/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:authAction,email,password})}),result=await res.json();setPassword('');if(!res.ok)throw Error(result.message);
+  const res=await fetch('/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:authAction,email,password})}),result=await readResponseJson(res);setPassword('');if(!res.ok)throw Error(result.message??`Account request failed (HTTP ${res.status}).`);
   if(['login','refresh'].includes(authAction)){await api.mergeGuest().catch(()=>({merged:false}));const [cart,saved]=await Promise.all([api.cart(),api.favorites()]);liveLines.current=cart.lines;setLines(cart.lines);const ids=saved.map(p=>p.id);setFavorites(ids);localStorage.setItem('nb-favorites',JSON.stringify(ids));}
   setNotice(result.message);
  });}
- async function updatePassword(){await run(async()=>{const response=await fetch('/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'password',password:newPassword})}),result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.message??'Password could not be changed.');setNewPassword('');setNotice('Password updated. You can now sign in.');});}
+ async function updatePassword(){await run(async()=>{const response=await fetch('/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'password',password:newPassword})}),result=await readResponseJson(response);if(!response.ok)throw Error(result.message??`Password could not be changed (HTTP ${response.status}).`);setNewPassword('');setNotice('Password updated. You can now sign in.');});}
  function stepper(p:Product){const qty=lines.find(l=>l.id===p.id)?.qty??0;
    return qty?<div className="stepper"><button aria-label={'Remove one '+p.name} onClick={()=>alter(p.id,-1)}><Minus size={15}/></button><strong>{qty}</strong><button aria-label={'Add one '+p.name} disabled={qty>=p.available||qty>=30} onClick={()=>alter(p.id,1)}><Plus size={15}/></button></div>:<button className="add" disabled={!ready||p.available<1} onClick={()=>alter(p.id,1)} aria-label={'Add '+p.name}>{p.available?'Add':'Sold out'} <Plus size={15}/></button>;
  }
