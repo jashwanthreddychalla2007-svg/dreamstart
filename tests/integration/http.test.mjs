@@ -9,8 +9,9 @@ test('HTTP ownership, JWT verification, staff MFA and private response headers',
  const {privateKey,publicKey}=generateKeyPairSync('ec',{namedCurve:'P-256'});
  const jwk={...publicKey.export({format:'jwk'}),kid:'test-key',alg:'ES256',use:'sig'};
  const issuerServer=createServer((req,res)=>{
-   if(req.url!=='/auth/v1/.well-known/jwks.json'){res.writeHead(404).end();return;}
-   res.setHeader('Content-Type','application/json');res.end(JSON.stringify({keys:[jwk]}));
+   if(req.url==='/auth/v1/.well-known/jwks.json'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({keys:[jwk]}));return;}
+   if(req.url==='/auth/v1/user'&&req.headers.authorization?.startsWith('Bearer ')){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({id:'export-user',email:'customer@example.test',phone:null,created_at:'2026-01-01T00:00:00Z',user_metadata:{nickname:'test'}}));return;}
+   res.writeHead(404).end();
  });
  issuerServer.listen(0,'127.0.0.1');await once(issuerServer,'listening');
  process.env.SUPABASE_URL='http://127.0.0.1:'+issuerServer.address().port;
@@ -87,7 +88,7 @@ test('HTTP ownership, JWT verification, staff MFA and private response headers',
      const queue=await call('staff/requests',staffToken);assert.equal(queue.status,200);const tickets=await queue.json();assert.equal(tickets.length,1);
      const response=await call('staff/requests/'+tickets[0].id+'/respond',staffToken,'POST',{state:'acknowledged',reply:'We are reviewing this test request.'});assert.equal(response.status,201);
      const customerRequests=await call('requests',b);assert.equal((await customerRequests.json())[0].reply,'We are reviewing this test request.');
-    const saved={fetch:globalThis.fetch,key:process.env.RAZORPAY_KEY_ID,secret:process.env.RAZORPAY_KEY_SECRET,webhook:process.env.RAZORPAY_WEBHOOK_SECRET};
+   const saved={fetch:globalThis.fetch,key:process.env.RAZORPAY_KEY_ID,secret:process.env.RAZORPAY_KEY_SECRET,webhook:process.env.RAZORPAY_WEBHOOK_SECRET,publishable:process.env.SUPABASE_PUBLISHABLE_KEY};
     try{
      process.env.RAZORPAY_KEY_ID='test_key';process.env.RAZORPAY_KEY_SECRET='test_secret';process.env.RAZORPAY_WEBHOOK_SECRET='test_webhook_secret';
      const requested=await call('staff/orders/'+created.orderId+'/refunds',staffToken,'POST',{amount:1000,reason:'Product unavailable'});
@@ -114,6 +115,9 @@ test('HTTP ownership, JWT verification, staff MFA and private response headers',
      globalThis.fetch=saved.fetch;
      for(const [name,value] of [['RAZORPAY_KEY_ID',saved.key],['RAZORPAY_KEY_SECRET',saved.secret],['RAZORPAY_WEBHOOK_SECRET',saved.webhook]])if(value===undefined)delete process.env[name];else process.env[name]=value;
     }
+   process.env.SUPABASE_PUBLISHABLE_KEY='test-publishable-key';
+   const exportToken=await token(user),exportResponse=await call('privacy/export',exportToken);assert.equal(exportResponse.status,200);const exported=await exportResponse.json();assert.equal(exported.identity.email,'customer@example.test');assert.equal(exported.identity.user_metadata.nickname,'test');assert.equal(exported.requests.length,1);
+   if(saved.publishable===undefined)delete process.env.SUPABASE_PUBLISHABLE_KEY;else process.env.SUPABASE_PUBLISHABLE_KEY=saved.publishable;
    });
    assert.equal((await call('preferences',a,'PUT',{theme:'modern',marketing:false,transactional:true,role:'admin'})).status,400);
  }finally{if(app)await app.close();await db.close();issuerServer.closeAllConnections();await new Promise(resolve=>issuerServer.close(resolve));}

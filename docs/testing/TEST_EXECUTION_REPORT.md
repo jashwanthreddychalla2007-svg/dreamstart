@@ -4,19 +4,19 @@
 
 ## Dashboard
 
-- Automated cases executed: **13** — **13 PASS**, 0 FAIL, 0 skipped. Pass rate among automated cases: **100%**.
-- Static acceptance checks executed: **1** — **0 PASS**, **1 FAIL** (account deletion fulfillment missing).
-- Combined executed checks: **14** — **13 PASS**, **1 FAIL**; pass rate **92.9%**. Blocked/not-run cases are excluded from that rate and listed in `TEST_CASES.md`.
+- Automated cases executed: **18** — **18 PASS**, 0 FAIL, 0 skipped. Pass rate among automated cases: **100%**.
+- Static acceptance checks executed: **0**.
+- Combined executed checks: **18** — **18 PASS**, 0 FAIL. Blocked/not-run cases are excluded from that rate and listed in `TEST_CASES.md`.
 - Automated coverage percentage: **not measured**. No coverage instrument/report was available; no coverage claim is made.
 
 ## Commands and results
 
 | Command | Exit | Result |
 |---|---:|---|
-| `pnpm exec turbo run build --force` | 0 | API TypeScript build and optimized Next.js production build passed; cache bypassed, 2 tasks successful |
-| `pnpm test` | 0 | 13 tests passed, 0 failed |
-| `node --test tests/integration/http.test.mjs` | 0 after fix | 2 tests passed, including seller scoped totals |
+| `pnpm --filter @nightbite/api build` | 0 | API TypeScript build passed |
+| `pnpm --filter @nightbite/web build` | 0 | Optimized Next.js production build passed |
 | `pnpm --filter @nightbite/mobile typecheck` | 0 | Expo source typecheck passed |
+| `pnpm test` | 0 | 18 tests passed, 0 failed, including coupons, cancellation, email outbox, account deletion, rider delivery, settlements, and time validation |
 | `git diff --check` | 0 | Passed; Git warned about LF-to-CRLF conversion |
 | `pnpm audit --audit-level=low` | blocked | Registry advisory endpoint returned DNS `ENOTFOUND`; no vulnerability result obtained |
 | `pnpm --filter @nightbite/mobile exec expo config --type public` | 1 | Printed config (SDK 58, package `com.nightbite.app`, INTERNET permission) then failed writing telemetry state to protected `C:\Users\lenovo\.expo` |
@@ -24,6 +24,6 @@
 
 ## Isolation and safety
 
-Automated integration tests create local PGlite memory databases, synthetic UUIDs, a temporary local JWKS HTTP server, and mocked payment fetches. They did not send mail/notifications, contact a real payment provider, mutate Render, or use customer records. Local `.env` and payment/auth credentials were absent. Android tooling, Play Console, scanners, browser automation, and a durable staging database were unavailable.
+Automated integration tests create local PGlite memory databases, synthetic UUIDs, a temporary local JWKS/identity HTTP server, and mocked payment/email fetches. They did not send real mail/notifications, contact a real payment provider, mutate Render, or use customer records. Account deletion's identity-provider success and missing-credential paths were exercised against a local mock. No hosted provider or production account was used. Android tooling, Play Console, scanners, browser automation, and a durable staging database were unavailable.
 
-The 12-case baseline suite passed before the new checks. The mixed-order seller-total regression initially failed with the API returning `10000` instead of `null`; after the API fix, the targeted integration test and the 13-case full suite passed.
+The baseline suite and seller-total regression history are in the initial audit report. The current suite passed after adding coupon pricing/replay, customer cancellation, transactional email outbox, account-deletion, rider delivery, and settlement lifecycle coverage. It remains synthetic evidence only.

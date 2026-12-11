@@ -15,12 +15,19 @@ const products=[
 export async function seedLab(db:Database){
  await db.transaction(async q=>{
    await q('SELECT pg_advisory_xact_lock(6271844)');
-   if((await q('SELECT id FROM nb.campuses WHERE id=$1',[lab.campus])).length) return;
+   if((await q('SELECT id FROM nb.campuses WHERE id=$1',[lab.campus])).length){
+     await q("UPDATE nb.zones SET tax_bps=0,tax_terms_ref='synthetic-test-only' WHERE id=$1",[lab.zone]);
+     await q("UPDATE nb.points SET approval_ref='synthetic-test-only' WHERE id=$1",[lab.point]);
+     await q("UPDATE nb.sellers SET verification_state='approved',approval_ref='synthetic-test-only' WHERE id=ANY($1::uuid[])",[ [lab.pantry,lab.canteen] ]);
+     await q("INSERT INTO nb.commission_terms(zone_id,commission_bps,effective_from,terms_ref,approved_by) VALUES($1,0,'2020-01-01T00:00:00Z','synthetic-test-only','00000000-0000-4000-8000-000000000000') ON CONFLICT DO NOTHING",[lab.zone]);
+     return;
+   }
    await q("INSERT INTO nb.campuses(id,name,country,state,university,synthetic) VALUES($1,'Test campus','India','Punjab','Synthetic university',true)",[lab.campus]);
-   await q("INSERT INTO nb.zones(id,campus_id,hostel,enabled,approval_ref,opens,closes,delivery_paise) VALUES($1,$2,'Test hostel',true,'synthetic-test-only','00:00','00:00',1500)",[lab.zone,lab.campus]);
-   await q("INSERT INTO nb.points(id,zone_id,name,approved) VALUES($1,$2,'Test collection desk',true)",[lab.point,lab.zone]);
+   await q("INSERT INTO nb.zones(id,campus_id,hostel,enabled,approval_ref,opens,closes,delivery_paise,tax_bps,tax_terms_ref) VALUES($1,$2,'Test hostel',true,'synthetic-test-only','00:00','00:00',1500,0,'synthetic-test-only')",[lab.zone,lab.campus]);
+   await q("INSERT INTO nb.commission_terms(zone_id,commission_bps,effective_from,terms_ref,approved_by) VALUES($1,0,'2020-01-01T00:00:00Z','synthetic-test-only','00000000-0000-4000-8000-000000000000')",[lab.zone]);
+   await q("INSERT INTO nb.points(id,zone_id,name,approved,approval_ref) VALUES($1,$2,'Test collection desk',true,'synthetic-test-only')",[lab.point,lab.zone]);
    for(const [id,name,source] of [[lab.pantry,'Test pantry','pantry'],[lab.canteen,'Test kitchen','canteen']]){
-     await q('INSERT INTO nb.sellers(id,zone_id,name,source,enabled) VALUES($1,$2,$3,$4,true)',[id,lab.zone,name,source]);
+     await q("INSERT INTO nb.sellers(id,zone_id,name,source,enabled,verification_state,approval_ref) VALUES($1,$2,$3,$4,true,'approved','synthetic-test-only')",[id,lab.zone,name,source]);
    }
    for(const [sku,name,category,unit,price,description,ingredients,allergens] of products){
      const fresh=sku==='toast'||sku==='chai';

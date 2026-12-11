@@ -1,6 +1,6 @@
 # Test Cases
 
-Statuses refer to evidence collected on 11 December 2026. Automated case names map to `tests/integration`, `tests/unit`, and the Node test runner output. The full execution transcript is summarized in [TEST_EXECUTION_REPORT.md](TEST_EXECUTION_REPORT.md).
+Statuses refer to evidence collected on 11 December 2026. Automated case names map to `tests/integration`, `tests/unit`, and the Node test runner output. The full execution transcript is summarized in [TEST_EXECUTION_REPORT.md](TEST_EXECUTION_REPORT.md). Historical baseline findings are recorded in `INITIAL_PROJECT_AUDIT.md`; the current implementation state is in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
 ## Executed automated cases
 
@@ -19,18 +19,17 @@ Statuses refer to evidence collected on 11 December 2026. Automated case names m
 | NB-A11 | Web security-header configuration | Production/development config states | Baseline headers included; HSTS production only | Pass | `security-headers.test.mjs` |
 | NB-A12 | Midnight theme contrast sample | Design token CSS | Tested foreground/background pairs meet 4.5:1 | Pass | `theme.test.mjs` |
 | NB-A13 | Modern theme contrast sample | Design token CSS | Tested foreground/background pairs meet 4.5:1 | Pass | `theme.test.mjs` |
-
-## Executed static acceptance check
-
-| ID | Objective | Expected | Actual / status | Evidence |
-|---|---|---|---|---|
-| NB-P01 | Account deletion request completes or anonymizes eligible account data | Verified request triggers completion, session revocation, and retained-record handling | **Fail** — endpoint only records a `deletion` request; no fulfillment worker or deletion API exists | `apps/api/src/app.ts` request route and `apps/web/app/store.tsx` deletion page |
+| NB-A14 | Coupon quote, checkout, replay, and expiry | Synthetic offer and basket | Server-calculated discount; duplicate checkout safe; expiry releases offer use | Pass | `commerce-lifecycle.test.mjs` |
+| NB-A15 | Customer cancellation | Synthetic unpaid and paid orders | Unpaid stock hold released; eligible paid cancellation queues full refund review; ticket invalidated | Pass | `commerce-lifecycle.test.mjs` |
+| NB-A16 | Transactional email outbox | Mock identity and Resend endpoints | One idempotent delivery; opted-out preference suppresses email | Pass | `commerce-lifecycle.test.mjs` |
+| NB-A17 | Account deletion lifecycle | Mock Supabase identity service | Missing admin key leaves request retryable; configured deletion revokes subject and anonymizes retained records | Pass | `privacy-lifecycle.test.mjs` |
+| NB-A18 | Rider delivery and seller settlement | Synthetic paid order and six staff identities | Operations dispatches; rider verifies customer code; ledger is created; request/approval/payout require distinct finance users; zone time settings validate | Pass | `operations-lifecycle.test.mjs` |
 
 ## Blocked / not-run release cases
 
 | ID | Scenario | Status | Reason |
 |---|---|---|---|
-| NB-B01 | Supabase registration, recovery, email verification and staff AAL2 end-to-end | Blocked | No local provider URL/key or test identity was configured |
+| NB-B01 | Supabase registration, recovery, email verification and staff AAL2 end-to-end | Blocked | No local provider URL/key or test identity was configured; recovery redirects need a deployed allowlist |
 | NB-B02 | Razorpay sandbox pay, webhook ordering, refund and reconciliation | Blocked | No merchant sandbox credentials or configured webhook endpoint |
 | NB-B03 | Android install, signed release build, 16 KB page-size run | Blocked | No generated native project, Android SDK/ADB, Gradle, EAS, or device |
 | NB-B04 | PostgreSQL concurrency, migration against staging, backup restore | Blocked | No isolated staging database/backup target; hosted preview DB intentionally not touched |

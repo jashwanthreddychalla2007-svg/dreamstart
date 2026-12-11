@@ -1,7 +1,7 @@
 import {application} from './app.js';
 import {connect,migrate} from './db.js';
 import {seedLab} from './fixtures.js';
-import {releaseExpiredOrders} from './worker.js';
+import {deliverOrderEmails,releaseExpiredOrders} from './worker.js';
 const previewDeployment=process.env.NIGHTBITE_DEPLOYMENT==='preview';
 if(process.env.NODE_ENV==='production'&&!previewDeployment) throw Error('Commercial release is pending acceptance review');
 if(previewDeployment&&!process.env.DATABASE_URL) throw Error('Render preview requires an explicit PostgreSQL DATABASE_URL');
@@ -15,7 +15,7 @@ console.log(`NIGHTBITE API listening on ${host}:${port}`);
 let expiryRunning=false;
 const expiryTimer=setInterval(async()=>{
  if(expiryRunning)return;expiryRunning=true;
- try{await releaseExpiredOrders(db);}catch(error){console.error('Order expiry worker failed',error);}finally{expiryRunning=false;}
+ try{await releaseExpiredOrders(db);await deliverOrderEmails(db);}catch(error){console.error('Commerce worker failed',error);}finally{expiryRunning=false;}
 },15000);
 expiryTimer.unref();
 let closing=false;

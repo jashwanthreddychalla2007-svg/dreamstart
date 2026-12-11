@@ -16,6 +16,26 @@ services:
         value: 0.0.0.0
       - key: GUEST_CHECKOUT_ENABLED
         value: "true"
+      - key: NIGHTBITE_HANDOVER_SECRET
+        generateValue: true
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: NB_SUPER_ADMIN_SUBJECTS
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: NIGHTBITE_EMAIL_FROM
+        sync: false
       - key: DATABASE_URL
         fromDatabase:
           name: nightbite-preview-db
@@ -37,6 +57,10 @@ services:
           type: web
           name: nightbite-api
           envVarKey: RENDER_EXTERNAL_URL
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
 
 databases:
   - name: nightbite-preview-db

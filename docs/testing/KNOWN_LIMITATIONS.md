@@ -1,13 +1,13 @@
 # Known Limitations
 
-As of 11 December 2026, based on source review and the test evidence in this directory:
+As of 11 December 2026. For implemented workflows and remaining work, see [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
-- Render config is a Free synthetic preview, not commercial production; web instances spin down, Free Postgres expires after 30 days, is limited to 1 GB, and does not support backups. Free web services cannot receive private-network traffic. See [Render Free docs](https://render.com/docs/free).
-- Supabase/Auth and Razorpay credentials were unavailable locally; their hosted environment settings were not inspected as part of this audit.
-- Account deletion/export/correction are request records, not completed data workflows. No retention cleanup or processor deletion is implemented.
-- Android has Expo source only, lacks payment handoff, and has no native release artifact/device evidence.
-- Rider assignment/OTP/handover, end-to-end order delivery/cancellation, notifications, partner payouts/settlements/ledger, admin provisioning, seller onboarding/menu CRUD, attachment handling, and emergency operations are incomplete or absent.
-- Concurrency, actual Postgres, restore, browser compatibility, responsive visuals, WCAG, runtime performance, and load tests remain open.
-- Dependency advisory status is unknown because npm registry DNS failed. No Gitleaks/Semgrep/ZAP scan ran.
-- Production website headers were tested at config level and in the build; an HTTP smoke request to the local server timed out, so deployed header delivery needs independent staging verification. CSP remains unconfigured.
-- No legal, tax, FSSAI, university, merchant, privacy, Play Console, or operational approvals are verified by this technical audit.
+- Render remains configured as a Free **preview** with synthetic test data. It is not a commercial production deployment; choose durable production plans, backups, a domain, monitoring, and recovery targets before launch. See [Render Free docs](https://render.com/docs/free).
+- Supabase Auth, Razorpay, and Resend credentials were not supplied or tested against hosted accounts. Android password recovery and payment deep links still need a configured allowlist and device verification.
+- Product image/document uploads are not implemented. `seller_documents` is metadata only; no object-storage bucket or evidence-review UI is configured.
+- Notifications are stored in-app. Optional email supports order reservation and payment confirmation through a configured Resend sender; SMS and push are not connected.
+- Settlements use a three-person approval/recording workflow but do not transfer funds. Bank payout, reconciliation against bank statements, and tax/accounting treatment need operator setup and review.
+- Account export and identity deletion/anonymization paths are implemented and synthetically tested. Retention scheduling, external processor deletion, correction fulfillment, and deployed Supabase deletion drills remain open.
+- No hosted PostgreSQL concurrency/RLS/restore test, Razorpay sandbox run, deployed HTTP smoke test, browser matrix, Android install/signing/Play review, accessibility review, performance/load test, or recovery drill was run.
+- Dependency advisory status remains unknown because the earlier audit environment could not reach the package registry. No Gitleaks/Semgrep/ZAP scan ran. CSP remains unconfigured.
+- No legal, tax, FSSAI, university, merchant, privacy, Play Console, or operational approvals are verified.

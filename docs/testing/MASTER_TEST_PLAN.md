@@ -4,7 +4,7 @@
 
 ## Goals and guardrails
 
-Verify implemented customer, commerce, staff, privacy, web, API, database, PWA, and mobile behavior with repeatable evidence. Do not write to the hosted Render database, charge a real payment method, contact real customers, or publish a mobile app. Tests requiring provider credentials, an isolated staging database, devices, or owner decisions remain blocked.
+Verify implemented customer, commerce, staff, privacy, web, API, database, PWA, and mobile behavior with repeatable evidence. Do not write to the hosted Render database, charge a real payment method, contact real customers, or publish a mobile app. Tests requiring provider credentials, an isolated staging database, devices, or owner decisions remain blocked. Current code progress and open work are tracked in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
 ## Test layers
 
@@ -18,8 +18,8 @@ Verify implemented customer, commerce, staff, privacy, web, API, database, PWA, 
 | Priority | Area | Current evidence / next gate |
 |---|---|---|
 | P0/P1 | Customer ownership, seller isolation, payments, inventory | Synthetic tests pass; mixed-order total exposure fixed. Repeat access-control tests against staging PostgreSQL before pilot. |
-| P1 | Account deletion, authentication and MFA, checkout, real payment/reconciliation | Deletion is request intake only; provider and identity configuration unavailable. Block release pending implementation and observed sandbox runs. |
-| P1 | Rider delivery, settlements, notification outbox, recovery | Core operational workflows absent or partial; implement and test before selling. |
+| P1 | Account deletion, authentication and MFA, checkout, real payment/reconciliation | Core deletion and MFA flows are implemented and synthetically tested; provider configuration and observed sandbox/staging runs remain open. |
+| P1 | Rider delivery, settlements, notification outbox, recovery | Core workflows are implemented locally; real payout, provider notification delivery, redirect/deep-link, device, and staging verification remain open. |
 | P2 | Browser/device layout, accessibility, PWA, performance, dependency security | No compatible browser/device or scanning tools in this session; schedule measurements in isolated staging. |
 | P2 | Web CSP and deployment hardening | Baseline response headers added. CSP needs an allowlist/nonce design that is compatible with Next and Razorpay, then browser verification. |
 
