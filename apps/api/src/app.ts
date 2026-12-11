@@ -311,7 +311,10 @@ export async function application(db:Database, localGuest:boolean,guestCheckout=
    @Get('staff/orders') async staffOrders(@Req() req:Request,@Query('state') state?:string){
       const {broadZoneIds,sellerIds}=await this.staff(req);if(!broadZoneIds.length&&!sellerIds.length)return [];
       const stateFilter=state?z.enum(['awaiting_payment','paid','expired','payment_review','delivered','cancelled']).parse(state):null;
-      return db.transaction(q=>q(`SELECT o.id,o.state,o.total,o.currency,o.created_at,o.zone_id,o.point_id FROM nb.orders o
+      return db.transaction(q=>q(`SELECT o.id,o.state,
+       CASE WHEN o.zone_id=ANY($1::uuid[]) THEN o.total ELSE NULL END AS total,
+       CASE WHEN o.zone_id=ANY($1::uuid[]) THEN o.currency ELSE NULL END AS currency,
+       o.created_at,o.zone_id,o.point_id FROM nb.orders o
        WHERE (o.zone_id=ANY($1::uuid[]) OR EXISTS(SELECT 1 FROM nb.groups g WHERE g.order_id=o.id AND g.seller_id=ANY($2::uuid[])))
        AND ($3::text IS NULL OR o.state=$3) ORDER BY o.created_at DESC LIMIT 100`,[broadZoneIds,sellerIds,stateFilter]));
    }

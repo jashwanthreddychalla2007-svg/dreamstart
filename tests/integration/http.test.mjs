@@ -66,7 +66,8 @@ test('HTTP ownership, JWT verification, staff MFA and private response headers',
     return [{orderId:order.id,canteenSeller:canteen.seller_id,approver,inventoryUser,operator,toastId:pantry.seller_id===lab.canteen?pantry.id:canteen.id}];
    }).then(async ([created])=>{
     const staffToken=await token(user,'aal2');
-    const orders=await call('staff/orders',staffToken);assert.equal(orders.status,200);assert.equal((await orders.json()).length,1);
+    const orders=await call('staff/orders',staffToken);assert.equal(orders.status,200);const scopedOrders=await orders.json();
+    assert.equal(scopedOrders.length,1);assert.equal(scopedOrders[0].total,null);assert.equal(scopedOrders[0].currency,null);
     const detail=await call('staff/orders/'+created.orderId,staffToken);assert.equal(detail.status,200);const staffView=await detail.json();
     assert.equal(staffView.items.length,1);assert.equal(staffView.items[0].seller_id,lab.pantry);assert.equal('total' in staffView,false);
     assert.equal((await call('staff/orders/'+created.orderId+'/group',staffToken,'PUT',{seller:lab.pantry,state:'queued'})).status,200);
