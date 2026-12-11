@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: nightbite-api
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm api
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NIGHTBITE_DEPLOYMENT
+        value: preview
+      - key: HOST
+        value: 0.0.0.0
+      - key: GUEST_CHECKOUT_ENABLED
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nightbite-preview-db
+          property: connectionString
+
+  - type: web
+    name: nightbite-web
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm --filter @nightbite/web start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_HOSTPORT
+        fromService:
+          type: web
+          name: nightbite-api
+          property: hostport
+
+databases:
+  - name: nightbite-preview-db
+    databaseName: nightbite_preview
+    plan: free
+    region: singapore
+    ipAllowList: []

@@ -1,0 +1,15 @@
+node_modules/
+.turbo/
+.next/
+dist/
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.tsbuildinfo
+.local/
+coverage/
+.expo/
+build/
+local.properties

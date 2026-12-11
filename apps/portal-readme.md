@@ -1,0 +1,5 @@
+# Portal boundary
+
+The monorepo reserves separate applications for partner, rider, operations, finance and admin experiences. The customer web app now includes a staff operations screen for AAL2 scoped order viewing and seller-group transitions, dated lot receipt, stock reconciliation, quarantine and product blocking. Partner views return only that seller's order lines; operations and administrators can view orders within their zone. Finance staff can review payment exceptions and request, reject or approve refunds with a second finance identity. Support staff can assign, acknowledge and resolve requests in their zone. Refund submission uses a stable provider idempotency key and stores provider status updates.
+
+Rider dispatch and pickup scans, settlement ledger and partner payouts, support attachments/escalations and privacy-request completion, broad campus approvals, and full admin configuration still need separate workflows. Create them only after the operating owner, staff accounts, MFA method, support workflow and campus agreement are verified. The shared API must expose the smallest projection required by each role. Direct table access is prohibited.

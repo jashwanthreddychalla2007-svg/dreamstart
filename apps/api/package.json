@@ -1,0 +1,22 @@
+{
+  "name": "@nightbite/api",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p ."
+  },
+  "dependencies": {
+    "@nestjs/common": "latest",
+    "@nestjs/core": "latest",
+    "@nestjs/platform-express": "latest",
+    "reflect-metadata": "latest",
+    "rxjs": "latest",
+    "pg": "latest",
+    "@electric-sql/pglite": "0.6.3",
+    "zod": "latest",
+    "jose": "latest",
+    "helmet": "latest",
+    "express-rate-limit": "latest",
+    "@types/express": "latest"
+  }
+}
